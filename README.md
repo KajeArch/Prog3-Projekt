@@ -1,1 +1,1 @@
-# Prog3-Projekt
+# Programmierung 3 - Projekt
