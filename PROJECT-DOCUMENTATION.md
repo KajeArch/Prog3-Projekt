@@ -1,0 +1,3 @@
+# Ausleihe in einer kleinen Bibliothek
+Viele Nutzer wünschen sich heutzutage möglichst einfach und schnell Bücher ausleihen zu können, allerdings gibt es immer wieder Probleme genau zu benennen, ob tatsächlich ein Exemplar verfügbar oder verliehen ist, ebenso wann es voraussichtlich wieder verfügbar ist, aufgrund mangelnder Informationen oder weil nicht gleich sofort alles auf einem Blick sichtbar ist und längere Verzögerungen nach sich zieht. Diese Software löst dieses Problem dahingehend, dass man möglichst schnell und einfach nach aktuell verfügbaren Büchern suchen und ausleihen kann, und möglichst immer einsehen kann, ob ein Exemplar gerade verfügbar ist oder nicht
+
