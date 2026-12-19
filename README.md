@@ -1,2 +1,5 @@
-# Programmierung 3 - Projekt
-Test
+# Ausleihe bei einer kleinen Bibliothek
+Dieses Programm simuliert die Ausleihe mehrere Bücher einer Bibliothek.
+
+# Installation
+
