@@ -1,0 +1,27 @@
+name: Maven-Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Projekt auschecken
+        uses: actions/checkout@v7
+
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Projekt bauen und testen
+        run: ./mvnw --batch-mode --no-transfer-progress verify
