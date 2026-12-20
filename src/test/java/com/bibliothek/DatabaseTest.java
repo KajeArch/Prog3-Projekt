@@ -209,6 +209,14 @@ public class DatabaseTest {
     }
 
     /**
+     * Testet, ob ein Buch mit leerem Autor nicht hinzugefügt werden kann.
+     */
+    @Test
+    void blankAuthorIsRejected() {
+        assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "", 2016));
+    }
+
+    /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
     @Test
