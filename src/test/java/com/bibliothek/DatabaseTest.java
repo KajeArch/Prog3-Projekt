@@ -12,11 +12,11 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.*;
 
@@ -57,6 +57,32 @@ public class DatabaseTest {
             db = null;
         }
     }
+
+    private void insertBook() {
+        db.execute(INSERT_BOOK, ISBN, "Test1234", "Garfield", 1999);
+    }
+
+    private void insertCopy() {
+        db.execute("INSERT INTO copysample (isbn) VALUES (?)", ISBN);
+    }
+
+    /**
+     * Testet, ob die Datenbank nach Initialisierung wieder leer ist.
+     */
+    @Test
+    public void bookTest() {
+        assertEquals(0, db.fetchCount(DSL.table("book")));
+    }
+
+    /**
+     * Testet, ob ein Buch erfolgreich hinzugefügt wird.
+     */
+    @Test
+    public void bookAddTest() {
+        insertBook();
+        var book = db.fetchSingle("SELECT title FROM book WHERE isbn = ?", ISBN);
+        assertEquals("Test1234", book.get("title", String.class));
+    }  
 
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
