@@ -215,6 +215,11 @@ public class DatabaseTest {
     void blankAuthorIsRejected() {
         assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "", 2016));
     }
+    
+    @Test
+    void invalidPublicationYearIsRejected() {
+        assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "Aya Tanaka", -1));
+    }
 
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird

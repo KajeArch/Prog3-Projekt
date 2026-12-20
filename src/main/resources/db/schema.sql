@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS book (
     --CHECK (length(isbn) = 13 AND isbn GLOB '97')
     CHECK (length(title) > 0),
     CHECK (length(author) > 0),
-    CHECK (length(publication_year) > 0)
+    CHECK (publication_year > 0 AND publication_year <= 2026)
 
 );
 
