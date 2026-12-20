@@ -110,6 +110,20 @@ public class DatabaseTest {
     }
 
     /**
+     * Testest, ob nach Neustart der Datenbank Buch und Exemplar noch vorhanden sind.
+     */
+    @Test
+    private void bookCopySurviveRestart() throws SQLException {
+        insertBook();
+        insertCopy();
+
+        connection.close();
+        openConnection();
+
+        assertBookAndCopy();
+    }
+
+    /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
     @Test
