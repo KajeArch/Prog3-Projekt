@@ -4,6 +4,8 @@ package com.bibliothek;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_FOREIGNKEY;
+import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -13,9 +15,10 @@ import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.function.Executable;
 
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.*;
@@ -64,6 +67,12 @@ public class DatabaseTest {
 
     private void insertCopy() {
         db.execute("INSERT INTO copysample (isbn) VALUES (?)", ISBN);
+    }
+
+    private static void assertConstraint(SQLiteErrorCode expected, Executable operation) {
+        DataAccessException error = assertThrows(DataAccessException.class, operation);
+        SQLiteException cause = assertInstanceOf(SQLiteException.class, error.getCause());
+        assertEquals(expected, cause.getResultCode(), error::getMessage);
     }
 
     /**
@@ -135,6 +144,20 @@ public class DatabaseTest {
 
         var copy = db.fetchSingle("SELECT availability FROM copysample WHERE isbn = ?", ISBN);
         assertEquals(Boolean.TRUE, copy.get("availability"));
+    }
+
+    /**
+     * 
+     * Testet, ob ein Buch mit gleicher Exemplar-ID nicht doppelt hinzugefügt werden kann.
+     * 
+     */
+    @Test
+    void duplicateSampleIsRejected() {
+        insertBook();
+        String insert = "INSERT INTO copysample (copysampleID, isbn) VALUES (?, ?)";
+        db.execute(insert, 42, ISBN);
+
+        assertConstraint(SQLITE_CONSTRAINT_PRIMARYKEY, () -> db.execute(insert, 42, ISBN));
     }
 
     /**
