@@ -216,15 +216,33 @@ public class DatabaseTest {
         assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "", 2016));
     }
     
+    /**
+     * Testet, ob ein Buch mit ungültigem Erscheinungsjahr nicht hinzugefügt werden kann.
+     */
     @Test
     void invalidPublicationYearIsRejected() {
         assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "Aya Tanaka", -1));
     }
 
+    /**
+     * Testet, ob ein Buch mit einem Erscheinungsjahr in der Zukunft nicht hinzugefügt werden kann.
+     */
     @Test
     void futurePublicationYearIsRejected() {
         assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "Grab der Schmetterlinge", "Aya Tanaka", 2027));
     }
+
+    /**
+     * Testet, ob mehrere Exemplare desselben Buches hinzugefügt werden können.
+     */
+    @Test
+    void multipleCopiesOfSameBookAreAllowed() {
+        insertBook();
+        insertCopy();
+        insertCopy();
+
+        var copies = db.fetch("SELECT DISTINCT copysampleID FROM copysample WHERE isbn = ?", ISBN);
+        assertEquals(2, copies.size());    }
 
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
