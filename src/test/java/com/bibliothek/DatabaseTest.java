@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_CHECK;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_FOREIGNKEY;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY;
+import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_TRIGGER;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -186,6 +187,17 @@ public class DatabaseTest {
     @Test
     void blankIsbnIsRejected() {
         assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "", "Grab der Schmetterlinge", "Aya Tanaka", 2016));
+    }
+
+    /**
+     * Testet, ob eine ISBN nachträglich noch geändert werden kann. Das sollte natürlich nicht möglich sein.
+     */
+    @Test
+    void invalidIsbnUpdateOriginalBookUnchanged() {
+       insertBook();
+        assertConstraint(SQLITE_CONSTRAINT_TRIGGER,
+                () -> db.execute("UPDATE book SET isbn = ? WHERE isbn = ?", "978-1-34-324681-2", ISBN));
+        assertEquals(ISBN, db.fetchSingle("SELECT isbn FROM book").get("isbn"));
     }
 
     /**

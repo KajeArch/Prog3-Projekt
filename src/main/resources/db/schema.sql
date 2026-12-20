@@ -67,3 +67,9 @@ CREATE TABLE IF NOT EXISTS reminder (
     FOREIGN KEY (customerID) REFERENCES customer(customerID) ON DELETE CASCADE, 
     FOREIGN KEY (loanID) REFERENCES loan(loanID) ON DELETE CASCADE
 );
+
+CREATE TRIGGER IF NOT EXISTS prevent_isbn_update
+BEFORE UPDATE OF isbn ON book
+BEGIN
+    SELECT RAISE(ABORT, 'Die ISBN eines bestehenden Buches darf nicht geändert werden.');
+END;
