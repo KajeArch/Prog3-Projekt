@@ -161,6 +161,15 @@ public class DatabaseTest {
     }
 
     /**
+     * 
+     * Testet, ob ein Exemplar ohne entsprechendes Buch hinzugefügt werden kann.
+     */
+    @Test
+    void sampleCopyWithoutBookIsRejected() {
+        assertConstraint(SQLITE_CONSTRAINT_FOREIGNKEY, () -> db.execute("INSERT INTO copysample (isbn) VALUES (?)", ISBN));
+    }
+
+    /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
     @Test
