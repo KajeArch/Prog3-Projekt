@@ -97,23 +97,23 @@ public class DatabaseTest {
     /**
      * Testet, ob ein Buch und eine Kopie korrekt miteinander verknüpft sind.
      */
-    @Test
-    private void assertBookAndCopy() {
-        var row = db.fetchSingle("""
-        SELECT b.title, b.author, b.publication_year, c.availability
-        FROM book b JOIN copysample c ON c.isbn = b.isbn
-        WHERE b.isbn = ?""", ISBN);
+    void assertBookAndCopy() {
+        var row = db.fetchOne("""
+                SELECT b.title, b.author, b.publication_year, c.availability
+                FROM book b JOIN copysample c ON c.isbn = b.isbn
+                WHERE b.isbn = ?
+                """, ISBN);
         assertEquals("Test1234", row.get("title"));
         assertEquals("Garfield", row.get("author"));
         assertEquals(1999, row.get("publication_year"));
-        assertEquals(1, row.get("availability"));
+        assertEquals(Boolean.TRUE, row.get("availability"));
     }
 
     /**
      * Testest, ob nach Neustart der Datenbank Buch und Exemplar noch vorhanden sind.
      */
     @Test
-    private void bookCopySurviveRestart() throws SQLException {
+    void bookCopySurviveRestart() throws SQLException {
         insertBook();
         insertCopy();
 
@@ -121,6 +121,20 @@ public class DatabaseTest {
         openConnection();
 
         assertBookAndCopy();
+    }
+
+    /**
+     * 
+     * Testet, ob das hinzugefügte Exemplar den Status "Aktiv" hat bzw. verfügbar ist.
+     * 
+    */
+    @Test
+    void newBookCopyHasActiveStatus() {
+        insertBook();
+        insertCopy();
+
+        var copy = db.fetchSingle("SELECT availability FROM copysample WHERE isbn = ?", ISBN);
+        assertEquals(Boolean.TRUE, copy.get("availability"));
     }
 
     /**
