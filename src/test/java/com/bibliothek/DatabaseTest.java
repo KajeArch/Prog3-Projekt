@@ -201,6 +201,14 @@ public class DatabaseTest {
     }
 
     /**
+     * Testet, ob ein Buch mit leerem Titel nicht hinzugefügt werden kann.
+     */
+    @Test
+    void blankTitleIsRejected() {
+        assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "978-1-34-324681-2", "", "Aya Tanaka", 2016));
+    }
+
+    /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
     @Test
