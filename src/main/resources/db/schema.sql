@@ -7,7 +7,11 @@ CREATE TABLE IF NOT EXISTS book (
     publication_year INTEGER NOT NULL,
 
     CHECK (length(isbn) > 0),
-    --CHECK (length(isbn) = 13 AND isbn GLOB '97')
+    CHECK (
+        (length(replace(isbn, '-', '')) = 13 AND replace(isbn, '-', '') GLOB '97[89][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')
+        OR
+        (length(replace(isbn, '-', '')) = 10 AND replace(isbn, '-', '') GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9X]')
+    ),
     CHECK (length(title) > 0),
     CHECK (length(author) > 0),
     CHECK (publication_year > 0 AND publication_year <= 2026)

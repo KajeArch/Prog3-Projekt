@@ -4,10 +4,12 @@ package com.bibliothek;
 
 import java.io.IOException;
 import java.sql.SQLException;
+
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_CHECK;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_FOREIGNKEY;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_TRIGGER;
+
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -24,6 +26,9 @@ import org.junit.jupiter.api.function.Executable;
 
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
@@ -243,6 +248,18 @@ public class DatabaseTest {
 
         var copies = db.fetch("SELECT DISTINCT copysampleID FROM copysample WHERE isbn = ?", ISBN);
         assertEquals(2, copies.size());    }
+
+
+    /**
+     * Testet, ob nur gültige ISBN-Formate akzeptiert werden. ISBN-10 und ISBN-13 sind erlaubt.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"3-925177-11-6", "978-3-16-148410-0", "0-306-40615-2", "978-1-56619-909-4"})
+    void validIsbnIsAccepted(String isbn) {
+        db.execute(INSERT_BOOK, isbn, "Test1234", "ASDF", 2024);
+        assertEquals(1, db.fetchCount(DSL.table("book")));
+    }
+    
 
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
