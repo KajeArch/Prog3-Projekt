@@ -169,6 +169,16 @@ public class DatabaseTest {
         assertConstraint(SQLITE_CONSTRAINT_FOREIGNKEY, () -> db.execute("INSERT INTO copysample (isbn) VALUES (?)", ISBN));
     }
 
+
+    /**
+     * Testet, ob ein Buch mit gleicher ISBN nicht erneut hinzugefügt werden kann.
+     */
+    @Test
+    void duplicateIsbnIsRejected() {
+        insertBook();
+        assertConstraint(SQLITE_CONSTRAINT_PRIMARYKEY, () -> db.execute(INSERT_BOOK, ISBN, "BuchTest123421", "Heinz", 2021));
+    }
+
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
