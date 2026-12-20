@@ -95,6 +95,21 @@ public class DatabaseTest {
     }
 
     /**
+     * Testet, ob ein Buch und eine Kopie korrekt miteinander verknüpft sind.
+     */
+    @Test
+    private void assertBookAndCopy() {
+        var row = db.fetchSingle("""
+        SELECT b.title, b.author, b.publication_year, c.availability
+        FROM book b JOIN copysample c ON c.isbn = b.isbn
+        WHERE b.isbn = ?""", ISBN);
+        assertEquals("Test1234", row.get("title"));
+        assertEquals("Garfield", row.get("author"));
+        assertEquals(1999, row.get("publication_year"));
+        assertEquals(1, row.get("availability"));
+    }
+
+    /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
      */
     @Test
