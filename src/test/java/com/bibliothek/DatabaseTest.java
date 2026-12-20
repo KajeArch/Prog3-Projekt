@@ -4,6 +4,7 @@ package com.bibliothek;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_CHECK;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_FOREIGNKEY;
 import static org.sqlite.SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY;
 import java.nio.file.Path;
@@ -177,6 +178,14 @@ public class DatabaseTest {
     void duplicateIsbnIsRejected() {
         insertBook();
         assertConstraint(SQLITE_CONSTRAINT_PRIMARYKEY, () -> db.execute(INSERT_BOOK, ISBN, "BuchTest123421", "Heinz", 2021));
+    }
+
+    /**
+     * Testet, ob ein Buch mit leerer ISBN nicht hinzugefügt werden kann.
+     */
+    @Test
+    void blankIsbnIsRejected() {
+        assertConstraint(SQLITE_CONSTRAINT_CHECK, () -> db.execute(INSERT_BOOK, "", "Grab der Schmetterlinge", "Aya Tanaka", 2016));
     }
 
     /**
