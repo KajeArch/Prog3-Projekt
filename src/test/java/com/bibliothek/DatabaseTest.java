@@ -82,7 +82,17 @@ public class DatabaseTest {
         insertBook();
         var book = db.fetchSingle("SELECT title FROM book WHERE isbn = ?", ISBN);
         assertEquals("Test1234", book.get("title", String.class));
-    }  
+    }
+
+    /**
+     * Testet, ob ein Buch erfolgreich gelöscht wird.
+     */
+    @Test
+    public void bookRemoveTest() {
+        insertBook();
+        assertEquals(1, db.execute("DELETE FROM book WHERE isbn = ?", ISBN));
+        assertEquals(0, db.fetchCount(DSL.table("book")));
+    }
 
     /**
      * Testet, ob erfolgreich eine Datenbankverbindung aufgebaut wird
